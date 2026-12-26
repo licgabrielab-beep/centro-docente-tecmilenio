@@ -77,16 +77,35 @@ export const SEDIS = [
   { n: 5,  rom: 'V',    tema: 'Liderazgo interior',              apertura: '¿Qué decisión reciente te hizo sentir orgullo?',          acts: ['S23', 'S16', 'S20'], producto: 'Brújula de tres valores' },
   { n: 6,  rom: 'VI',   tema: 'Estrategias de pensamiento',      apertura: '¿Cuándo cambiaste de opinión por una buena razón?',       acts: ['S03', 'S24', 'S25'], producto: 'Un problema propio analizado' },
   { n: 7,  rom: 'VII',  tema: 'Bienestar físico',                apertura: '¿A qué hora del día tienes más energía?',                 acts: ['S26', 'S27', 'S20'], producto: 'Un hábito de descanso o movimiento',     cuidado: 'El temario toca antropometría y alimentación: trabaja con datos y casos ficticios. No pidas peso, medidas, dietas ni calorías a tus estudiantes, y no compares cuerpos.' },
-  { n: 8,  rom: 'VIII', tema: 'Innovación social',               apertura: '¿Qué cambiarías de tu colonia si pudieras?',              acts: ['S28', 'S29', 'S16'], producto: 'Prototipo de solución' },
+  { n: 8,  rom: 'VIII', tema: 'Innovación social',               apertura: '¿Qué cambiarías de tu colonia si pudieras?',              acts: ['S28', 'S37', 'S29'], producto: 'Prototipo de solución' },
   { n: 9,  rom: 'IX',   tema: 'Liderazgo consciente',            apertura: '¿Qué hizo el mejor líder que has tenido?',                acts: ['S30', 'S15', 'S07'], producto: 'Compromiso como líder de equipo' },
-  { n: 10, rom: 'X',    tema: 'Perfil profesional',              apertura: '¿Qué diría de ti un compañero de proyecto?',              acts: ['S11', 'S09', 'S10'], producto: 'Presentación de 60 segundos' },
+  { n: 10, rom: 'X',    tema: 'Perfil profesional',              apertura: '¿Qué diría de ti un compañero de proyecto?',              acts: ['S11', 'S35', 'S09'], producto: 'Presentación de 60 segundos' },
   { n: 11, rom: 'XI',   tema: 'Ética y ciudadanía',              apertura: '¿Siempre es correcto lo que es legal?',                   acts: ['S31', 'S14', 'S04'], producto: 'Postura argumentada',                    cuidado: 'Debate la idea, no a la persona. No impongas tu postura política o religiosa.' },
-  { n: 12, rom: 'XII',  tema: 'Finanzas personales',             apertura: '¿Cuál fue tu última compra por impulso?',                 acts: ['S12', 'S32', 'S20'], producto: 'Presupuesto y una meta de ahorro',       cuidado: 'Trabaja con cifras ficticias. No pidas ingresos ni deudas.' },
+  { n: 12, rom: 'XII',  tema: 'Finanzas personales',             apertura: '¿Cuál fue tu última compra por impulso?',                 acts: ['S12', 'S36', 'S32'], producto: 'Presupuesto y una meta de ahorro',       cuidado: 'Trabaja con cifras ficticias. No pidas ingresos ni deudas.' },
   { n: 13, rom: 'XIII', tema: 'Bienestar organizacional',        apertura: '¿Qué hace que alguien quiera quedarse en un trabajo?',    acts: ['S33', 'S15', 'S07'], producto: 'Tres mejoras para un equipo', cuidado: 'El temario incluye burnout: usa casos ficticios, no pidas que cuenten su propio desgaste y no diagnostiques. Si alguien lo necesita, oriéntalo al área de bienestar del campus.' },
   { n: 14, rom: 'XIV',  tema: 'Cultura de las organizaciones',   apertura: '¿En qué tipo de empresa no trabajarías?',                 acts: ['S34', 'S08', 'S09'], producto: 'Ficha de cultura de una empresa' },
 ]
 
-// Banco de 34 actividades (propuestas)
+// Temas que suelen aparecer en cada SEDI (Temarios EM27, dic 2026). Son SUGERENCIAS: pueden cambiar sin aviso y manda Canvas.
+const TEMAS_SUGERIDOS = {
+  1: ["Autoconocimiento y propósito personal", "Bienestar integral y equilibrio emocional", "Toma de decisiones con sentido", "Construcción del proyecto de vida y propósito en comunidad"],
+  2: ["Auditoría de hábitos y herramientas de productividad", "Optimización de sistemas de planificación", "Gestión del enfoque y la energía", "Estrategias de adaptabilidad: planes de contingencia y resiliencia académica"],
+  3: ["Naturaleza de las emociones: emociones positivas y negativas", "Integración de mis emociones", "Desafíos emocionales en el entorno universitario", "Resiliencia emocional en la vida cotidiana"],
+  4: ["Pensamiento sistémico: entendiendo un mundo hiperconectado", "Macrotendencias globales y los ODS como marco de supervivencia global", "Mi profesión y el ecosistema: huella de carbono y cadenas de impacto", "El manifiesto del ciudadano global: actuar local, pensar global"],
+  5: ["Autoconocimiento y la anatomía del liderazgo personal", "Gestión de creencias limitantes, mentalidad de crecimiento y resiliencia frente a la adversidad", "Integridad: alineación entre valores, pensamientos y acciones", "De liderarse a sí mismo a influir en el entorno"],
+  6: ["Fundamentos del pensamiento y aprendizaje consciente", "Análisis de información", "Construcción de argumentos", "Aplicación del pensamiento crítico"],
+  7: ["Fundamentos del bienestar físico y la antropometría", "Alimentación saludable, hidratación y prevención de enfermedades", "Actividad física y estilo de vida saludable", "Higiene del sueño y equilibrio integral"],
+  8: ["Fundamentos del bienestar social", "Empatía estratégica y escucha activa", "Capital social y corresponsabilidad", "Impacto comunitario"],
+  9: ["Del liderazgo tradicional a la influencia consciente", "Seguridad psicológica, empatía y vulnerabilidad en la gestión de equipos", "Capitalismo consciente y el propósito superior", "El líder como facilitador de valor compartido"],
+  10: ["Avenidas de proyección profesional", "Preparación de la postulación", "Estrategias para entrevistas efectivas", "Práctica guiada de entrevista: evaluación y mejora"],
+  11: ["De la ética académica a la ética profesional: el nuevo paradigma", "Dilemas morales en la industria moderna", "Ciudadanía global y Responsabilidad Social Corporativa (RSC)", "Marcos para la toma de decisiones en zonas grises: reputación y legado íntegro"],
+  12: ["Finanzas personales y presupuesto", "Ahorro e inversión", "Plan de vida y retiro", "Prevención de riesgos: seguros, crédito y tarjetas de crédito"],
+  13: ["Ecosistemas laborales: culturas saludables y señales de toxicidad", "Seguridad psicológica y comunicación asertiva en el entorno laboral", "El síndrome de burnout: detección temprana y gestión de límites profesionales", "Indicadores organizacionales, NOM-035 e intervenciones para el bienestar de los equipos"],
+  14: ["El iceberg organizacional: mapeo de valores, artefactos y reglas no escritas","Culture fit: alineación entre mis valores innegociables y el entorno laboral","Política corporativa sana y comunicación organizacional: cómo leer lo que no se dice","El plan de los primeros 90 días: onboarding estratégico y adaptación al cambio"],
+}
+SEDIS.forEach((x) => { x.temas = TEMAS_SUGERIDOS[x.n] || [] })
+
+// Banco de 37 actividades (propuestas)
 const A = (id, nombre, fase, min, tema, como) => ({ id, nombre, fase, min, tema, como })
 export const ACTIVIDADES = [
   A('S01', 'Mi día en un círculo', 'Contextualizar', 10, 'Tiempo', 'Dibuja 24 horas y colorea en qué las usó.'),
@@ -123,6 +142,9 @@ export const ACTIVIDADES = [
   A('S32', '¿Contado o a meses?', 'Práctica', 25, 'Finanzas personales', 'Compara el costo total de una compra ficticia.'),
   A('S33', 'Diagnóstico de un equipo', 'Práctica', 30, 'Bienestar organizacional', 'Detecta qué desgasta a un equipo ficticio y propone tres mejoras.'),
   A('S34', 'Lee la cultura', 'Práctica', 30, 'Cultura organizacional', 'Revisa el sitio y las vacantes de una empresa y describe su cultura.'),
+  A('S35', 'Entrevista de práctica', 'Práctica', 35, 'Entrevistas', 'En tríos: una persona entrevista, otra responde como candidata y la tercera observa y da retroalimentación.'),
+  A('S36', 'Ahorro y retiro a largo plazo', 'Práctica', 30, 'Finanzas personales', 'Con cifras ficticias, compara ahorrar desde joven contra empezar tarde y qué cambia en el retiro.'),
+  A('S37', 'Escucha en tríos', 'Práctica', 25, 'Escucha activa', 'Una persona cuenta una situación, otra solo escucha y parafrasea, la tercera observa qué ayudó a sentirse escuchada.'),
 ]
 
 export const actividadPorId = (id) => ACTIVIDADES.find((a) => a.id === id)
