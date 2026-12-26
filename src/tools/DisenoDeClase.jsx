@@ -4,6 +4,14 @@ import { saveGenerated } from '../storage.js'
 import { exportToWord, copyToClipboard, printContent } from '../export.js'
 import { trackUso } from '../analytics.js'   // ← LÍNEA NUEVA 1
 
+// Minutos por fase (C, L, A, R, A) para cada duración de Plan 18. Cada fila suma la duración total.
+const FASES_MIN = {
+  90:  [14, 22, 23, 18, 13],
+  120: [18, 30, 30, 24, 18],
+  180: [27, 45, 45, 36, 27],
+  240: [36, 60, 60, 48, 36],
+}
+
 export default function DisenoDeClase({ prefill, onBack }) {
   const [materia, setMateria] = useState(prefill?.materia || '')
   const [tema, setTema] = useState(prefill?.tema || '')
@@ -11,6 +19,10 @@ export default function DisenoDeClase({ prefill, onBack }) {
   const [perfil, setPerfil] = useState('mixto')
   const [sesiones, setSesiones] = useState(1)
   const [contexto, setContexto] = useState('')
+  const [plan, setPlan] = useState('maps')           // 'maps' (por defecto) | 'plan18'
+  const [duracion, setDuracion] = useState(120)      // solo Plan 18: 90, 120, 180 o 240 min en un bloque semanal
+  const [cierreMateria, setCierreMateria] = useState('examen') // solo Plan 18: 'examen' | 'proyecto'
+  const [previaA, setPreviaA] = useState('ninguno')     // solo Plan 18: 'ninguno' | 'parcial1' | 'parcial2' | 'final'
   const [certificacion, setCertificacion] = useState(prefill?.certificacion ? 'si' : 'no')
   const [certNombre, setCertNombre] = useState('')
   const [loading, setLoading] = useState(false)
@@ -44,7 +56,52 @@ export default function DisenoDeClase({ prefill, onBack }) {
         ? `\n\nMODO CERTIFICACIÓN: la materia lleva la certificación externa "${certNombre || 'no especificada'}". Alinea cada sesión con el temario oficial de la certificación. Añade al final de cada sesión una micro-práctica del tipo de pregunta o reto que se evalúa en la certificación.`
         : ''
 
-      const prompt = `Diseña una planeación de ${sesiones} sesión(es) de 120 min cada una siguiendo el modelo CLARA.
+      const esP18 = plan === 'plan18'
+      const [mC, mL, mA, mR, mN] = FASES_MIN[duracion] || FASES_MIN[120]
+      const pausa = duracion >= 180
+        ? `\n\nComo la sesión es larga (${duracion} min seguidos), incluye una pausa breve de 10 minutos que NO cuenta dentro de la distribución y reparte la práctica en dos bloques para sostener la atención.`
+        : ''
+      const cierreLine = cierreMateria === 'proyecto'
+        ? 'La materia cierra con un PROYECTO final: en "Evidencia de cierre" indica qué avance concreto del proyecto se logra en la sesión.'
+        : 'La materia cierra con un EXAMEN final: en "Evidencia de cierre" incluye una micro-práctica con reactivos o preguntas tipo examen sobre lo visto.'
+      const previaTxt = { parcial1: 'el Parcial 1', parcial2: 'el Parcial 2', final: cierreMateria === 'proyecto' ? 'la entrega o presentación del proyecto final' : 'el examen final' }[previaA]
+      const previaLine = previaTxt
+        ? `\nESTA SESIÓN ES PREVIA A ${previaTxt.toUpperCase()}: dedica parte de la práctica a repasar y consolidar lo necesario para esa evaluación, sin inventar el contenido ni los criterios de evaluación; si no los conoces, sugiere que el docente los confirme con su programa de la materia.`
+        : ''
+      const promptPlan18 = `Diseña una planeación de ${sesiones} sesión(es) para Plan 18. Cada sesión es un bloque semanal continuo de ${duracion} min. Usa el modelo CLARA como GUÍA FLEXIBLE: las cinco fases deben aparecer, con los tiempos indicados abajo, que puedes ajustar unos pocos minutos si la actividad lo requiere (la suma debe seguir siendo ${duracion} min). No menciones módulos, Assessment ni Reto Final: eso es de otro modelo.
+
+Materia: ${materia}
+Tema de la(s) sesión(es): ${tema || 'inferir del contexto'}
+Competencia a desarrollar: ${competencia}
+Perfil del grupo: ${perfil === 'no-lector' ? 'estudiantes con baja comprensión lectora' : perfil === 'mixto' ? 'mixto (incluye algunos con baja comprensión lectora)' : 'lectores competentes'}
+Contexto adicional: ${contexto || 'ninguno'}
+${cierreLine}${previaLine}${adaptacion}${certLine}${pausa}
+
+Para CADA sesión (1 a ${sesiones}), entrega un markdown con estos encabezados:
+
+## Sesión N · [Título]
+
+**Aprendizaje esperado:** (1 frase clara)
+
+### Distribución de ${duracion} min
+
+| Fase | Tiempo | Actividades concretas |
+|------|--------|----------------------|
+| C · Contextualizar | ${mC} min | ... |
+| L · Llevar a la práctica | ${mL} min | ... |
+| A · Activar el diálogo | ${mA} min | ... |
+| R · Retroalimentar | ${mR} min | ... |
+| A · Anclar el propósito | ${mN} min | ... |
+
+### Recursos necesarios
+(lista de 3-5 recursos concretos)
+
+### Evidencia de cierre
+(qué entrega el estudiante al terminar la sesión)
+
+Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre teoría.`
+
+      const prompt = esP18 ? promptPlan18 : `Diseña una planeación de ${sesiones} sesión(es) de 120 min cada una siguiendo el modelo CLARA.
 
 Materia: ${materia}
 Tema de la(s) sesión(es): ${tema || 'inferir del contexto'}
@@ -77,11 +134,14 @@ Para CADA sesión (1 a ${sesiones}), entrega un markdown con estos encabezados:
 Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre teoría.`
 
       const maxTokens = 1200 * sesiones + 1000   // ← AJUSTE: crece con las sesiones, antes era fijo en 2200
-      const text = await callClaude(prompt, SYSTEM_CLARA, maxTokens)
+      const systemFinal = esP18
+        ? SYSTEM_CLARA + '\n\nCONTEXTO PLAN 18: esta consulta es para docentes de Plan 18, que imparten un bloque semanal continuo (no clases diarias de 120 min). Respeta la duración y los tiempos que se indican en la solicitud; ignora cualquier mención de 120 min o de módulos de 8 semanas.'
+        : SYSTEM_CLARA
+      const text = await callClaude(prompt, systemFinal, maxTokens)
       clearInterval(int)
       setOutput(text)
       setLoadingMsg('')
-      trackUso('Diseño de clase', null, materia)   // ← LÍNEA NUEVA 2 (generación exitosa + materia)
+      trackUso(plan === 'plan18' ? 'Diseño de clase · Plan 18' : 'Diseño de clase', null, materia)   // ← LÍNEA NUEVA 2 (generación exitosa + materia)
     } catch (e) {
       clearInterval(int)
       setError(e.message)
@@ -96,7 +156,7 @@ Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre
     saveGenerated({
       type: 'planeacion',
       title: `${materia || 'Diseño de clase'}${tema ? ' · ' + tema : ''}`,
-      meta: `${sesiones} sesión${sesiones > 1 ? 'es' : ''} · ${perfil}${certificacion === 'si' ? ' · Certificación' : ''}`,
+      meta: `${sesiones} sesión${sesiones > 1 ? 'es' : ''} · ${perfil}${plan === 'plan18' ? ` · Plan 18 · ${duracion} min` : ''}${certificacion === 'si' ? ' · Certificación' : ''}`,
       content: output,
     })
     setSaved(true)
@@ -119,7 +179,9 @@ Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre
         <div>
           <h2 className="tool-panel-title">Diseño de clase</h2>
           <p className="tool-panel-subtitle">
-            Genera una o varias sesiones de 120 min respetando la distribución oficial 15/25/25/20/15.
+            {plan === 'plan18'
+              ? `Genera una o varias sesiones de ${duracion} min (bloque semanal de Plan 18) con CLARA como guía flexible.`
+              : 'Genera una o varias sesiones de 120 min respetando la distribución oficial 15/25/25/20/15.'}
           </p>
         </div>
         <button className="back-btn" onClick={onBack}><Icon.ChevronL size={12} /> Volver</button>
@@ -127,6 +189,17 @@ Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre
 
       <div className="why-box">
         <b>¿Qué es esto?</b> Tu plan de clase en formato CLARA. La IA lo redacta, tú lo revisas. Reemplaza 30-60 min de preparación manual.
+      </div>
+
+      <div className="field">
+        <div className="field-label">
+          ¿Para qué plan es esta clase?
+          <HelpTip text="MAPS: clases diarias dentro de un módulo de 8 semanas (sesiones de 120 min). Plan 18: un bloque semanal continuo de 1.5, 2, 3 o 4 horas. Si no estás seguro, deja MAPS." />
+        </div>
+        <select value={plan} onChange={(e) => setPlan(e.target.value)}>
+          <option value="maps">MAPS (módulos de 8 semanas)</option>
+          <option value="plan18">Plan 18 (bloque semanal)</option>
+        </select>
       </div>
 
       <div className="row">
@@ -155,7 +228,7 @@ Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre
         <div className="field">
           <div className="field-label">
             Sesiones
-            <HelpTip text="Cuántas clases de 120 min planeamos de una vez. Cada una respeta la distribución CLARA." />
+            <HelpTip text={plan === 'plan18' ? 'Cuántas semanas (un bloque por semana) planeamos de una vez. Cada una sigue CLARA como guía.' : 'Cuántas clases de 120 min planeamos de una vez. Cada una respeta la distribución CLARA.'} />
           </div>
           <select value={sesiones} onChange={(e) => setSesiones(Number(e.target.value))}>
             {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
@@ -191,9 +264,54 @@ Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre
         </div>
       )}
 
+      {plan === 'plan18' && (
+        <div className="field">
+          <div className="field-label">
+            ¿Esta sesión es previa a una evaluación?
+            <HelpTip text="Si la clase prepara un parcial, el examen final o la entrega del proyecto, la sesión incluye repaso y consolidación para ese momento. Si no, deja Ninguna." />
+          </div>
+          <select value={previaA} onChange={(e) => setPreviaA(e.target.value)}>
+            <option value="ninguno">Ninguna</option>
+            <option value="parcial1">Sí, previa al Parcial 1</option>
+            <option value="parcial2">Sí, previa al Parcial 2</option>
+            <option value="final">Sí, previa al cierre ({cierreMateria === 'proyecto' ? 'entrega del proyecto' : 'examen final'})</option>
+          </select>
+        </div>
+      )}
+
+      {plan === 'plan18' && (
+        <div className="row">
+          <div className="field">
+            <div className="field-label">
+              Duración del bloque semanal
+              <HelpTip text="Cuánto dura tu clase cada semana, en un solo bloque seguido. La IA reparte las cinco fases CLARA en ese tiempo." />
+            </div>
+            <select value={duracion} onChange={(e) => setDuracion(Number(e.target.value))}>
+              <option value={90}>1.5 horas (90 min)</option>
+              <option value={120}>2 horas (120 min)</option>
+              <option value={180}>3 horas (180 min)</option>
+              <option value={240}>4 horas (240 min)</option>
+            </select>
+          </div>
+          <div className="field">
+            <div className="field-label">
+              ¿Cómo cierra tu materia?
+              <HelpTip text="Si cierra con examen final, la sesión incluye práctica tipo examen. Si cierra con proyecto, la sesión indica el avance del proyecto." />
+            </div>
+            <select value={cierreMateria} onChange={(e) => setCierreMateria(e.target.value)}>
+              <option value="examen">Con examen final</option>
+              <option value="proyecto">Con proyecto final</option>
+            </select>
+          </div>
+        </div>
+      )}
+
       <div className="field">
-        <div className="field-label">Contexto adicional (opcional)</div>
-        <input value={contexto} onChange={(e) => setContexto(e.target.value)} placeholder="Ej. 32 estudiantes · modalidad híbrida · campus Cancún" />
+        <div className="field-label">
+          {plan === 'plan18' ? 'Cómo trabaja tu materia (opcional)' : 'Contexto adicional (opcional)'}
+          {plan === 'plan18' && <HelpTip text="En Plan 18 cada materia tiene su dinámica. Cuéntala en una línea: tipo de tareas, parciales, entregas del proyecto, tamaño del grupo. La IA lo toma en cuenta." />}
+        </div>
+        <input value={contexto} onChange={(e) => setContexto(e.target.value)} placeholder={plan === 'plan18' ? 'Ej. 32 estudiantes · tareas semanales · proyecto con tres entregas · 2 parciales' : 'Ej. 32 estudiantes · modalidad híbrida · campus Cancún'} />
       </div>
 
       <button className="btn-primary" onClick={generar} disabled={loading || !materia || !competencia}>
