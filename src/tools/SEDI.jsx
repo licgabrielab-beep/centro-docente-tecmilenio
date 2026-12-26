@@ -153,38 +153,36 @@ function Sesion({ onRescate }) {
             </select>
           </div>
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(240px,1fr))', gap: 14 }}>
+        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 14 }}>
           {fmt.mins.map((m, i) => (
             <div className="field" key={i}>
               <div className="field-label">Tema(s) de Canvas · sesión {i + 1} ({horas(m)})</div>
-              <input value={subtemas[i] || ''} placeholder="Escríbelo como aparece en Canvas; puedes juntar temas"
+              <input value={subtemas[i] || ''} placeholder="Como aparece en Canvas; puedes juntar temas"
                 onChange={(e) => { const n = [...subtemas]; n[i] = e.target.value; setSubtemas(n) }} />
-              <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, marginTop: 6 }}>
-                {(sedi.temas || []).map((t, k) => (
-                  <button key={k} type="button" title={t}
-                    style={{ fontSize: 11, border: '1px solid var(--tec-green-light)', background: '#fff', color: 'var(--tec-dark)', borderRadius: 999, padding: '3px 9px', cursor: 'pointer', maxWidth: 230, overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}
-                    onClick={() => { const n = [...subtemas]; const cur = (n[i] || '').trim(); if (!cur.includes(t)) n[i] = cur ? cur + ' / ' + t : t; setSubtemas(n) }}>
-                    + {k + 1}. {t}
-                  </button>
-                ))}
-              </div>
+              <details style={{ marginTop: 6, fontSize: 12 }}>
+                <summary style={{ cursor: 'pointer', color: 'var(--tec-green)' }}>Ver temas sugeridos</summary>
+                <div style={{ display: 'flex', flexDirection: 'column', gap: 4, marginTop: 6 }}>
+                  {(sedi.temas || []).map((t, k) => (
+                    <button key={k} type="button"
+                      style={{ textAlign: 'left', fontSize: 12, border: '1px solid var(--tec-green-light)', background: '#fff', color: 'var(--tec-dark)', borderRadius: 8, padding: '5px 9px', cursor: 'pointer' }}
+                      onClick={() => { const n = [...subtemas]; const cur = (n[i] || '').trim(); if (!cur.includes(t)) n[i] = cur ? cur + ' / ' + t : t; setSubtemas(n) }}>
+                      + {t}
+                    </button>
+                  ))}
+                  <span style={{ color: '#5b6b68' }}>Pueden cambiar sin aviso; manda Canvas.</span>
+                </div>
+              </details>
+              <details style={{ marginTop: 4, fontSize: 12 }}>
+                <summary style={{ cursor: 'pointer', color: 'var(--tec-green)' }}>Pegar texto de Canvas (opcional)</summary>
+                <textarea rows={5} style={{ marginTop: 6 }} value={textos[i] || ''} placeholder="Pega aquí lo que dice Canvas para esta sesión."
+                  onChange={(e) => { const n = [...textos]; n[i] = e.target.value; setTextos(n) }} />
+                <span style={{ color: '#9a6a00' }}>No pegues nombres ni datos de estudiantes.</span>
+              </details>
             </div>
           ))}
         </div>
-        <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(280px,1fr))', gap: 14 }}>
-          {fmt.mins.map((m, i) => (
-            <div className="field" key={'t' + i}>
-              <div className="field-label">Texto de Canvas · sesión {i + 1} (opcional)</div>
-              <textarea rows={5} value={textos[i] || ''} placeholder="Pega aquí lo que dice Canvas para esta sesión. Se mostrará junto a tu planeación."
-                onChange={(e) => { const n = [...textos]; n[i] = e.target.value; setTextos(n) }} />
-            </div>
-          ))}
-        </div>
-        <div style={{ fontSize: 12, background: '#FFF6E0', border: '1px solid var(--tec-amber)', borderRadius: 8, padding: '8px 12px', margin: '2px 0 12px' }}>
-          <b>No pegues nombres ni datos de estudiantes.</b> Si el material cambia en Canvas, manda Canvas: aquí solo se acomoda junto a tu planeación.
-        </div>
-        <div style={{ ...muted, marginBottom: 12 }}>
-          Los botones son <b>sugerencias</b> de los temas que suelen venir en esta SEDI; pueden cambiar sin aviso y manda Canvas, así que corrige lo que haga falta. Tú decides qué temas van en cada sesión según cómo avance tu clase. {NOTA_NOMBRE}
+        <div style={{ ...muted, margin: '12px 0' }}>
+          Tú decides qué temas van en cada sesión según cómo avance tu clase. {NOTA_NOMBRE}
         </div>
         <button className="btn-primary" onClick={armar}>Armar mi SEDI</button>
       </div>
