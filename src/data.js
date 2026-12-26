@@ -96,7 +96,7 @@ export const PROMPTS_IA = [
   },
   {
     titulo: '3. Resumen para estudiantes no-lectores',
-    uso: 'Para adaptar un texto largo a estudiantes con baja comprensión lectora.',
+    uso: 'Para adaptar un texto largo cuando tus estudiantes no leen o leen poco.',
     prompt: `Resume el siguiente texto en 5 viñetas cortas (máx 15 palabras cada una) con lenguaje simple. Si hay términos técnicos, defínelos entre paréntesis. Al final, sugiere 1 recurso visual o auditivo que complemente. Texto: [PEGAR TEXTO].`,
   },
   {

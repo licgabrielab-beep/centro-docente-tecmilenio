@@ -54,7 +54,7 @@ export default function Simplificador({ onBack }) {
       const nivelDesc = nivel === 'basico'
         ? 'estudiantes que casi no leen — lenguaje muy simple, frases de menos de 10 palabras'
         : nivel === 'intermedio'
-        ? 'estudiantes con baja comprensión lectora — lenguaje simple, frases cortas'
+        ? 'estudiantes que leen poco o con dificultad — lenguaje simple, frases cortas'
         : 'estudiantes de nivel medio — lenguaje accesible pero puede usar términos técnicos explicados'
 
       const prompt = `Transforma el siguiente texto académico en un material accesible para ${nivelDesc}.

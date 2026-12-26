@@ -56,7 +56,7 @@ Competencia principal a desarrollar: ${competencia || 'no especificada'}
 Duración total: ${semanas} semana(s)
 Modalidad de trabajo: ${modalidadDesc}
 Ritmo del reto en el periodo: ${ritmoDesc}
-Perfil del grupo: ${perfil === 'no-lector' ? 'estudiantes con baja comprensión lectora' : perfil === 'mixto' ? 'mixto (incluye algunos con baja comprensión lectora)' : 'lectores competentes'}${adaptaEquipo}${tutLine}
+Lectura previa del grupo: ${perfil === 'no-lector' ? 'la mayoría de los estudiantes NO lee el material antes de la clase' : perfil === 'mixto' ? 'solo algunos estudiantes leen el material antes de la clase' : 'casi todos los estudiantes leen el material antes de la clase'}${adaptaEquipo}${tutLine}
 
 Entrega un plan completo con estos 5 bloques en markdown:
 
@@ -169,8 +169,8 @@ Extensión total máxima: 1500 palabras.`
         </div>
         <div className="field">
           <div className="field-label">
-            {modalidad === 'equipos' ? 'Personas por equipo' : 'Perfil'}
-            <HelpTip text={modalidad === 'equipos' ? 'Cantidad de estudiantes en cada equipo (3-6 es lo más común).' : 'Si hay no-lectores, las recomendaciones se adaptan.'} />
+            {modalidad === 'equipos' ? 'Personas por equipo' : 'Lectura previa'}
+            <HelpTip text={modalidad === 'equipos' ? 'Cantidad de estudiantes en cada equipo (3-6 es lo más común).' : 'Si no todos leen el material antes, las recomendaciones se adaptan.'} />
           </div>
           {modalidad === 'equipos' ? (
             <select value={tamEquipo} onChange={(e) => setTamEquipo(Number(e.target.value))}>
@@ -178,9 +178,9 @@ Extensión total máxima: 1500 palabras.`
             </select>
           ) : (
             <select value={perfil} onChange={(e) => setPerfil(e.target.value)}>
-              <option value="lector">Lectores</option>
-              <option value="mixto">Mixto</option>
-              <option value="no-lector">Con no-lectores</option>
+              <option value="lector">Casi todos leen</option>
+              <option value="mixto">Solo algunos leen</option>
+              <option value="no-lector">La mayoría no lee</option>
             </select>
           )}
         </div>
@@ -188,11 +188,11 @@ Extensión total máxima: 1500 palabras.`
 
       {modalidad === 'equipos' && (
         <div className="field">
-          <div className="field-label">Perfil del grupo</div>
+          <div className="field-label">Lectura previa del grupo</div>
           <select value={perfil} onChange={(e) => setPerfil(e.target.value)}>
-            <option value="lector">Lectores competentes</option>
-            <option value="mixto">Mixto (recomendado)</option>
-            <option value="no-lector">Con baja comprensión lectora</option>
+            <option value="lector">Casi todos leen</option>
+            <option value="mixto">Solo algunos leen (recomendado)</option>
+            <option value="no-lector">La mayoría no lee</option>
           </select>
         </div>
       )}

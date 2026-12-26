@@ -20,7 +20,7 @@ export default function DisenoDeClase({ prefill, onBack }) {
   const [sesiones, setSesiones] = useState(1)
   const [contexto, setContexto] = useState('')
   const [plan, setPlan] = useState('maps')           // 'maps' (por defecto) | 'plan18'
-  const [duracion, setDuracion] = useState(120)      // solo Plan 18: 90, 120, 180 o 240 min en un bloque semanal
+  const [duracion, setDuracion] = useState(120)      // solo Plan 18: 90, 120, 180 o 240 min en una sola clase seguida
   const [cierreMateria, setCierreMateria] = useState('examen') // solo Plan 18: 'examen' | 'proyecto'
   const [previaA, setPreviaA] = useState('ninguno')     // solo Plan 18: 'ninguno' | 'parcial1' | 'parcial2' | 'final'
   const [certificacion, setCertificacion] = useState(prefill?.certificacion ? 'si' : 'no')
@@ -48,8 +48,13 @@ export default function DisenoDeClase({ prefill, onBack }) {
     }, 1800)
 
     try {
+      const perfilTxt = perfil === 'no-lector'
+        ? 'la mayoría de los estudiantes NO lee el material antes de la clase'
+        : perfil === 'mixto'
+        ? 'solo algunos estudiantes leen el material antes de la clase'
+        : 'casi todos los estudiantes leen el material antes de la clase'
       const adaptacion = perfil === 'no-lector' || perfil === 'mixto'
-        ? '\n\nIMPORTANTE · Adaptación para estudiantes con baja comprensión lectora: incluye explícitamente recursos audiovisuales, infografías, audios, trabajo oral/grupal en lugar de lectura larga. Las fases Contextualizar y Activar el diálogo deben apoyarse en imagen/video.'
+        ? '\n\nIMPORTANTE · Adaptación porque no todos los estudiantes leen el material antes de la clase: no des por hecha la lectura previa; en Contextualizar presenta en pocos minutos lo esencial. Incluye explícitamente recursos audiovisuales, infografías, audios, trabajo oral/grupal en lugar de lectura larga. Las fases Contextualizar y Activar el diálogo deben apoyarse en imagen/video.'
         : ''
 
       const certLine = certificacion === 'si'
@@ -68,12 +73,12 @@ export default function DisenoDeClase({ prefill, onBack }) {
       const previaLine = previaTxt
         ? `\nESTA SESIÓN ES PREVIA A ${previaTxt.toUpperCase()}: dedica parte de la práctica a repasar y consolidar lo necesario para esa evaluación, sin inventar el contenido ni los criterios de evaluación; si no los conoces, sugiere que el docente los confirme con su programa de la materia.`
         : ''
-      const promptPlan18 = `Diseña una planeación de ${sesiones} sesión(es) para Plan 18. Cada sesión es un bloque semanal continuo de ${duracion} min. Usa el modelo CLARA como GUÍA FLEXIBLE: las cinco fases deben aparecer, con los tiempos indicados abajo, que puedes ajustar unos pocos minutos si la actividad lo requiere (la suma debe seguir siendo ${duracion} min). No menciones módulos, Assessment ni Reto Final: eso es de otro modelo.
+      const promptPlan18 = `Diseña una planeación de ${sesiones} sesión(es) para Plan 18. Cada sesión es una clase de ${duracion} min seguidos. Plan 18 dura todo el semestre y sus clases pueden ser una o dos veces por semana. Usa el modelo CLARA como GUÍA FLEXIBLE: las cinco fases deben aparecer, con los tiempos indicados abajo, que puedes ajustar unos pocos minutos si la actividad lo requiere (la suma debe seguir siendo ${duracion} min). No menciones módulos, Assessment ni Reto Final: eso es de otro modelo.
 
 Materia: ${materia}
 Tema de la(s) sesión(es): ${tema || 'inferir del contexto'}
 Competencia a desarrollar: ${competencia}
-Perfil del grupo: ${perfil === 'no-lector' ? 'estudiantes con baja comprensión lectora' : perfil === 'mixto' ? 'mixto (incluye algunos con baja comprensión lectora)' : 'lectores competentes'}
+Lectura previa del grupo: ${perfilTxt}
 Contexto adicional: ${contexto || 'ninguno'}
 ${cierreLine}${previaLine}${adaptacion}${certLine}${pausa}
 
@@ -106,7 +111,7 @@ Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre
 Materia: ${materia}
 Tema de la(s) sesión(es): ${tema || 'inferir del contexto'}
 Competencia a desarrollar: ${competencia}
-Perfil del grupo: ${perfil === 'no-lector' ? 'estudiantes con baja comprensión lectora' : perfil === 'mixto' ? 'mixto (incluye algunos con baja comprensión lectora)' : 'lectores competentes'}
+Lectura previa del grupo: ${perfilTxt}
 Contexto adicional: ${contexto || 'ninguno'}${adaptacion}${certLine}
 
 Para CADA sesión (1 a ${sesiones}), entrega un markdown con estos encabezados:
@@ -135,7 +140,7 @@ Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre
 
       const maxTokens = 1200 * sesiones + 1000   // ← AJUSTE: crece con las sesiones, antes era fijo en 2200
       const systemFinal = esP18
-        ? SYSTEM_CLARA + '\n\nCONTEXTO PLAN 18: esta consulta es para docentes de Plan 18, que imparten un bloque semanal continuo (no clases diarias de 120 min). Respeta la duración y los tiempos que se indican en la solicitud; ignora cualquier mención de 120 min o de módulos de 8 semanas.'
+        ? SYSTEM_CLARA + '\n\nCONTEXTO PLAN 18: esta consulta es para docentes de Plan 18, que imparten clases de varias horas seguidas, una o dos veces por semana, durante todo el semestre (no clases diarias de 120 min). Respeta la duración y los tiempos que se indican en la solicitud; ignora cualquier mención de 120 min o de módulos de 8 semanas.'
         : SYSTEM_CLARA
       const text = await callClaude(prompt, systemFinal, maxTokens)
       clearInterval(int)
@@ -180,7 +185,7 @@ Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre
           <h2 className="tool-panel-title">Diseño de clase</h2>
           <p className="tool-panel-subtitle">
             {plan === 'plan18'
-              ? `Genera una o varias sesiones de ${duracion} min (bloque semanal de Plan 18) con CLARA como guía flexible.`
+              ? `Genera una o varias sesiones de ${duracion} min (Plan 18) con CLARA como guía flexible.`
               : 'Genera una o varias sesiones de 120 min respetando la distribución oficial 15/25/25/20/15.'}
           </p>
         </div>
@@ -194,11 +199,11 @@ Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre
       <div className="field">
         <div className="field-label">
           ¿Para qué plan es esta clase?
-          <HelpTip text="MAPS: clases diarias dentro de un módulo de 8 semanas (sesiones de 120 min). Plan 18: un bloque semanal continuo de 1.5, 2, 3 o 4 horas. Si no estás seguro, deja MAPS." />
+          <HelpTip text="MAPS: clases diarias dentro de un módulo de 8 semanas (sesiones de 120 min). Plan 18: clases de 1.5, 2, 3 o 4 horas seguidas, una o dos veces por semana, durante todo el semestre. Si no estás seguro, deja MAPS." />
         </div>
         <select value={plan} onChange={(e) => setPlan(e.target.value)}>
           <option value="maps">MAPS (módulos de 8 semanas)</option>
-          <option value="plan18">Plan 18 (bloque semanal)</option>
+          <option value="plan18">Plan 18 (todo el semestre)</option>
         </select>
       </div>
 
@@ -228,7 +233,7 @@ Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre
         <div className="field">
           <div className="field-label">
             Sesiones
-            <HelpTip text={plan === 'plan18' ? 'Cuántas semanas (un bloque por semana) planeamos de una vez. Cada una sigue CLARA como guía.' : 'Cuántas clases de 120 min planeamos de una vez. Cada una respeta la distribución CLARA.'} />
+            <HelpTip text={plan === 'plan18' ? 'Cuántas clases planeamos de una vez. Cada una sigue CLARA como guía.' : 'Cuántas clases de 120 min planeamos de una vez. Cada una respeta la distribución CLARA.'} />
           </div>
           <select value={sesiones} onChange={(e) => setSesiones(Number(e.target.value))}>
             {[1, 2, 3, 4, 5].map((n) => <option key={n} value={n}>{n}</option>)}
@@ -236,13 +241,13 @@ Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre
         </div>
         <div className="field">
           <div className="field-label">
-            Perfil del grupo
-            <HelpTip text="Si hay estudiantes con baja comprensión lectora, elige Mixto o No-lector. La IA incluirá audios, videos e infografías en lugar de lecturas largas." />
+            Lectura previa del grupo
+            <HelpTip text="¿Tus estudiantes suelen leer el material antes de la clase? Si solo algunos leen, o casi nadie, la IA no dará por hecha la lectura: incluirá audios, videos e infografías en lugar de lecturas largas." />
           </div>
           <select value={perfil} onChange={(e) => setPerfil(e.target.value)}>
-            <option value="lector">Lectores competentes</option>
-            <option value="mixto">Mixto (recomendado)</option>
-            <option value="no-lector">Con baja comprensión lectora</option>
+            <option value="lector">Casi todos leen</option>
+            <option value="mixto">Solo algunos leen (recomendado)</option>
+            <option value="no-lector">La mayoría no lee</option>
           </select>
         </div>
         <div className="field">
@@ -283,8 +288,8 @@ Extensión: máx ${500 + sesiones * 350} palabras total. Prioriza claridad sobre
         <div className="row">
           <div className="field">
             <div className="field-label">
-              Duración del bloque semanal
-              <HelpTip text="Cuánto dura tu clase cada semana, en un solo bloque seguido. La IA reparte las cinco fases CLARA en ese tiempo." />
+              Duración de cada clase
+              <HelpTip text="Cuánto dura cada clase, en un solo bloque seguido (aunque tengas dos clases por semana). La IA reparte las cinco fases CLARA en ese tiempo." />
             </div>
             <select value={duracion} onChange={(e) => setDuracion(Number(e.target.value))}>
               <option value={90}>1.5 horas (90 min)</option>
