@@ -146,16 +146,21 @@ function PeriodoConfig({ periodo, onSave, onCancel }) {
   // ── Selector institucional ──────────────────────────────
   const semestresDisp = getSemestresDisponibles()
   const semestreActivo = SEMESTRES.find((s) => s.activo) ?? SEMESTRES[SEMESTRES.length - 1]
-  const [semestreId, setSemestreId] = useState(periodo?.semestreId || semestreActivo.id)
-  const [moduloNum, setModuloNum] = useState(periodo?.moduloNum || 1)
+  // Si el periodo guardado ya terminó, se empieza desde el semestre activo (conservando materia, días y hora)
+  const expirado = !!(periodo?.fechaFin && periodo.fechaFin < today)
+  const vigente = periodo && !expirado ? periodo : null
+  const [semestreId, setSemestreId] = useState(vigente?.semestreId || semestreActivo.id)
+  // Si el periodo terminado era el Módulo 1 del semestre activo, se sugiere el Módulo 2
+  const siguienteModulo = expirado && periodo?.semestreId === semestreActivo.id && periodo?.moduloNum === 1 && getModulo(semestreActivo.id, 2) ? 2 : 1
+  const [moduloNum, setModuloNum] = useState(vigente?.moduloNum || siguienteModulo)
 
   // Cuando cambia el semestre o módulo, pre-cargar fechas y asuetos del calendario institucional
   const moduloData = getModulo(semestreId, moduloNum)
   const semanasModulo = moduloData ? getSemanasModulo(moduloData) : []
 
   // Pre-cargar fechas desde el calendario institucional
-  const fechaInicioDefault = moduloData?.inicio || periodo?.fechaInicio || today
-  const fechaFinDefault = moduloData?.fin || periodo?.fechaFin || addDays(today, 7 * 8 - 1)
+  const fechaInicioDefault = moduloData?.inicio || vigente?.fechaInicio || today
+  const fechaFinDefault = moduloData?.fin || vigente?.fechaFin || addDays(today, 7 * 8 - 1)
 
   // Asuetos institucionales del módulo como feriadosCustom pre-cargados
   const asuetosInstitucionales = moduloData?.asuetos?.map((a) => ({
@@ -166,19 +171,19 @@ function PeriodoConfig({ periodo, onSave, onCancel }) {
 
   const [materia, setMateria] = useState(periodo?.materia || '')
   const [fechaInicio, setFechaInicio] = useState(fechaInicioDefault)
-  const defaultFin = periodo?.fechaFin || fechaFinDefault
+  const defaultFin = vigente?.fechaFin || fechaFinDefault
   const [fechaFin, setFechaFin] = useState(defaultFin)
   const [diasClase, setDiasClase] = useState(periodo?.diasClase || ['Lun', 'Mar', 'Mié', 'Jue', 'Vie'])
   const [hora, setHora] = useState(periodo?.hora || '')
   const [modalidadReto, setModalidadReto] = useState(periodo?.modalidadReto || 'B')
   const [semanasReto, setSemanasReto] = useState(periodo?.semanasReto || [4])
   const [fasesReto, setFasesReto] = useState(periodo?.fasesReto || { 4: 'Fase del reto' })
-  const [feriadosCustom, setFeriadosCustom] = useState(periodo?.feriadosCustom || asuetosInstitucionales)
+  const [feriadosCustom, setFeriadosCustom] = useState(vigente?.feriadosCustom || asuetosInstitucionales)
   const [feriadoNuevo, setFeriadoNuevo] = useState({ fecha: '', nombre: '' })
   const [feriadosMxSeleccion, setFeriadosMxSeleccion] = useState(
-    periodo?.feriadosMx ?? FERIADOS_MX.map((f) => f.fecha)
+    vigente?.feriadosMx ?? FERIADOS_MX.filter((f) => !f.movil).map((f) => f.fecha)
   )
-  const [semanasNoLectivas, setSemanasNoLectivas] = useState(periodo?.semanasNoLectivas || [])
+  const [semanasNoLectivas, setSemanasNoLectivas] = useState(vigente?.semanasNoLectivas || moduloData?.semanasNoLectivas || [])
 
   // Al cambiar semestre o módulo, actualizar fechas y asuetos automáticamente
   function handleSemestreChange(nuevoId) {
@@ -190,7 +195,7 @@ function PeriodoConfig({ periodo, onSave, onCancel }) {
     setFechaInicio(mod.inicio)
     setFechaFin(mod.fin)
     setFeriadosCustom(mod.asuetos?.map((a) => ({ fecha: a.fecha, nombre: a.nombre, institucional: true })) || [])
-    setSemanasNoLectivas([])
+    setSemanasNoLectivas(mod.semanasNoLectivas || [])
   }
 
   function handleModuloChange(nuevoNum) {
@@ -202,7 +207,7 @@ function PeriodoConfig({ periodo, onSave, onCancel }) {
     setFechaInicio(mod.inicio)
     setFechaFin(mod.fin)
     setFeriadosCustom(mod.asuetos?.map((a) => ({ fecha: a.fecha, nombre: a.nombre, institucional: true })) || [])
-    setSemanasNoLectivas([])
+    setSemanasNoLectivas(mod.semanasNoLectivas || [])
   }
 
   // Calculados en vivo
@@ -292,7 +297,7 @@ function PeriodoConfig({ periodo, onSave, onCancel }) {
       feriadosMx: feriadosMxSeleccion,
       feriadosCustom,
       semanasNoLectivas,
-      clasesEditadas: periodo?.clasesEditadas || {},
+      clasesEditadas: vigente?.clasesEditadas || {},
     }
     onSave(p)
   }
@@ -325,6 +330,13 @@ function PeriodoConfig({ periodo, onSave, onCancel }) {
         Si tu periodo dura más en calendario porque hay semana santa u otra pausa,
         marca esas semanas como no lectivas y el sistema las restará automáticamente.
       </p>
+
+      {expirado && (
+        <div style={{ background: '#FFF6E0', border: '1px solid var(--tec-amber)', borderRadius: 8, padding: '10px 12px', marginBottom: 12, fontSize: 12.5 }}>
+          <b>Tu periodo anterior ya terminó.</b> Ya cargamos las fechas del semestre activo; conservamos tu materia, días y hora.
+          Elige tu módulo, revisa los datos y guarda para empezar el nuevo periodo.
+        </div>
+      )}
 
       {/* ── SELECTOR INSTITUCIONAL · semestre + módulo ── */}
       <div style={{ background: 'var(--tec-cream)', border: '1px solid var(--tec-green)', borderRadius: 8, padding: '12px 14px', marginBottom: 16 }}>

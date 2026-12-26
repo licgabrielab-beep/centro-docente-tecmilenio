@@ -14,6 +14,8 @@ import TimerCLARA from './tools/TimerCLARA.jsx'
 import Mensajes from './tools/Mensajes.jsx'
 import AsistenteReto from './tools/AsistenteReto.jsx'
 import TecnologiaConProposito from './tools/TecnologiaConProposito.jsx'
+import RecreoDocente from './views/RecreoDocente.jsx'
+import SEDI from './tools/SEDI.jsx'
 
 import { MINI_CURSO } from './data.js'
 import { getLessonStatus, getStats, saveProfile, getProfile } from './storage.js'
@@ -27,6 +29,7 @@ const TOOL_COMPONENTS = {
   mensajes: Mensajes,
   reto: AsistenteReto,
   tecnologia: TecnologiaConProposito,
+  sedi: SEDI,
 }
 
 export default function App() {
@@ -100,6 +103,8 @@ export default function App() {
 
         {view === 'guardados' && <Guardados />}
 
+        {view === 'recreo' && <RecreoDocente />}
+
         {view === 'tool' && ActiveToolComp && (
           <ActiveToolComp prefill={toolPrefill} onBack={goHome} />
         )}
@@ -159,6 +164,7 @@ function Sidebar({ view, activeTool, onNav, onTool }) {
         {mk('prompts',    'Prompts de IA',       <Icon.Prompts size={15} />,  true)}
         {mk('simplificar','Simplificar texto',   <Icon.Simplify size={15} />, true)}
         {mk('tecnologia', 'Tecnología con propósito', <Icon.Compass size={15} />, true)}
+        {mk('sedi', 'SEDI (si te asignaron)', <Icon.Sparkles size={15} />, true)}
       </div>
 
       <div className="sidebar-group">
@@ -179,12 +185,17 @@ function Sidebar({ view, activeTool, onNav, onTool }) {
       </div>
 
       <div className="sidebar-group">
+        <div className="sidebar-label">Recreo</div>
+        {mk('recreo', 'Recreo docente', <Icon.Star size={15} />)}
+      </div>
+
+      <div className="sidebar-group">
         <div className="sidebar-label">Mis cosas</div>
         {mk('guardados', 'Guardados', <Icon.Save size={15} />)}
       </div>
 
       <div className="sidebar-copyright">
-        <div>© 2026 Gabriela B.</div>
+        <div>© {new Date().getFullYear() > 2026 ? `2026–${new Date().getFullYear()}` : '2026'} Gabriela B.</div>
         <div className="sidebar-copyright-sub">Aula CLARA · Tecmilenio</div>
         <div className="sidebar-copyright-sub">Uso institucional. Todos los derechos reservados.</div>
       </div>

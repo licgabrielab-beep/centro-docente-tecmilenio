@@ -372,13 +372,13 @@ export const TIPS_DIARIOS = [
 export const FERIADOS_MX = [
   // Fechas fijas
   { fecha: '01-01', nombre: 'Año Nuevo' },
-  { fecha: '02-05', nombre: 'Día de la Constitución' }, // se mueve a primer lunes de feb pero damos opción
-  { fecha: '03-21', nombre: 'Natalicio Benito Juárez' }, // se mueve a tercer lunes de mar
+  { fecha: '02-05', nombre: 'Día de la Constitución', movil: true }, // se mueve a primer lunes de feb pero damos opción
+  { fecha: '03-21', nombre: 'Natalicio Benito Juárez', movil: true }, // se mueve a tercer lunes de mar
   { fecha: '05-01', nombre: 'Día del Trabajo' },
   { fecha: '05-05', nombre: 'Batalla de Puebla' },
   { fecha: '09-16', nombre: 'Independencia de México' },
   { fecha: '11-02', nombre: 'Día de Muertos' },
-  { fecha: '11-20', nombre: 'Día de la Revolución' }, // se mueve a tercer lunes de nov
+  { fecha: '11-20', nombre: 'Día de la Revolución', movil: true }, // se mueve a tercer lunes de nov
   { fecha: '12-12', nombre: 'Día de la Virgen de Guadalupe' },
   { fecha: '12-25', nombre: 'Navidad' },
 ]

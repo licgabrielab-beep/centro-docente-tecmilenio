@@ -21,7 +21,7 @@ export const SEMESTRES = [
   {
     id: 'maps-ago-dic-2026',
     label: 'MAPS Agosto – Diciembre 2026',
-    activo: true,   // ← este es el semestre actual que verán los docentes
+    activo: false,  // semestre concluido (se conserva para consulta)
     modulos: [
       {
         numero: 1,
@@ -69,12 +69,127 @@ export const SEMESTRES = [
     ],
   },
 
+  {
+    id: 'maps-ene-may-2027',
+    label: 'MAPS Enero – Mayo 2027',
+    activo: true,   // ← este es el semestre actual que verán los docentes
+    // Fuente: «Calendario Escolar Enero–Mayo 2027» (Servicios Académicos), «sujeto a cambios».
+    // Si la versión final cambia alguna fecha, corrígela aquí.
+    modulos: [
+      {
+        numero: 1,
+        nombre: 'Módulo 1',
+        inicio: '2027-01-11',          // Lunes 11 de enero
+        fin: '2027-03-05',             // Viernes 05 de marzo
+        semanaSedi: {
+          inicio: '2027-03-08',        // Lunes 08 de marzo
+          fin: '2027-03-12',           // Viernes 12 de marzo
+          label: 'Semana SEDI',
+        },
+        asuetos: [
+          { fecha: '2027-02-01', nombre: 'Día de la Constitución' },
+        ],
+        assessments: {
+          inicio: '2027-03-01',        // Semana 8
+          fin: '2027-03-05',
+          label: 'Periodo de Assessments B1',
+        },
+        limiteCaptura: {
+          fecha: '2027-03-08',
+          label: 'Último día de captura B1',
+        },
+        limiteCapturaSedi: {
+          fecha: '2027-03-16',
+          label: 'Último día de captura SEDI',
+        },
+      },
+      {
+        numero: 2,
+        nombre: 'Módulo 2',
+        inicio: '2027-03-15',          // Lunes 15 de marzo (asueto); clases desde el martes 16
+        fin: '2027-05-14',             // Viernes 14 de mayo
+        semanaSedi: null,
+        asuetos: [
+          { fecha: '2027-03-15', nombre: 'Natalicio de Benito Juárez' },
+        ],
+        // Semana Santa (receso 22–26 de marzo) = semana calendario 2 del módulo (no cuenta como pedagógica)
+        semanasNoLectivas: [
+          { semanaCalendario: 2, motivo: 'Semana Santa (22–26 mar)' },
+        ],
+        assessments: {
+          inicio: '2027-05-10',        // Semana 8
+          fin: '2027-05-14',
+          label: 'Periodo de Assessments B2',
+        },
+        limiteCaptura: {
+          fecha: '2027-05-17',
+          label: 'Último día de captura B2',
+        },
+      },
+    ],
+  },
+
+  {
+    id: 'maps-ago-dic-2027',
+    label: 'MAPS Agosto – Diciembre 2027',
+    activo: false,  // ← cámbialo a true (y el de Ene–May 2027 a false) cuando empiece agosto
+    // Fuente: «Calendario Escolar Agosto–Diciembre 2027» (Servicios Académicos), «sujeto a cambios».
+    modulos: [
+      {
+        numero: 1,
+        nombre: 'Módulo 1',
+        inicio: '2027-08-09',          // Lunes 09 de agosto
+        fin: '2027-10-01',             // Viernes 01 de octubre
+        semanaSedi: {
+          inicio: '2027-10-04',        // Lunes 04 de octubre
+          fin: '2027-10-08',           // Viernes 08 de octubre
+          label: 'Semana SEDI',
+        },
+        asuetos: [
+          { fecha: '2027-09-16', nombre: 'Independencia de México' },
+        ],
+        assessments: {
+          inicio: '2027-09-27',        // Semana 8
+          fin: '2027-10-01',
+          label: 'Periodo de Assessments B1',
+        },
+        limiteCaptura: {
+          fecha: '2027-10-04',
+          label: 'Último día de captura B1',
+        },
+        limiteCapturaSedi: {
+          fecha: '2027-10-11',
+          label: 'Último día de captura SEDI',
+        },
+      },
+      {
+        numero: 2,
+        nombre: 'Módulo 2',
+        inicio: '2027-10-11',          // Lunes 11 de octubre
+        fin: '2027-12-03',             // Viernes 03 de diciembre
+        semanaSedi: null,
+        asuetos: [
+          { fecha: '2027-11-15', nombre: 'Revolución Mexicana' },
+        ],
+        assessments: {
+          inicio: '2027-11-29',        // Semana 8
+          fin: '2027-12-03',
+          label: 'Periodo de Assessments B2',
+        },
+        limiteCaptura: {
+          fecha: '2027-12-06',
+          label: 'Último día de captura B2',
+        },
+      },
+    ],
+  },
+
   // ── PLANTILLA PARA EL PRÓXIMO SEMESTRE ──────────────────────────────────
-  // Cuando lleguen las fechas de enero 2027, descomenta y rellena:
+  // Cuando lleguen las fechas del siguiente semestre, descomenta y rellena:
   //
   // {
-  //   id: 'maps-ene-abr-2027',
-  //   label: 'MAPS Enero – Abril 2027',
+  //   id: 'maps-ene-may-2028',
+  //   label: 'MAPS Enero – Mayo 2028',
   //   activo: false,   // ← cambia a true cuando empiece
   //   modulos: [
   //     {
@@ -136,7 +251,13 @@ export function getSemanasModulo(modulo) {
   const semanas = []
   let cursor = new Date(modulo.inicio + 'T12:00:00')
 
+  // Semanas calendario no lectivas del módulo (ej. receso): se saltan, no cuentan como pedagógicas
+  const noLect = new Set((modulo.semanasNoLectivas || []).map((n) => n.semanaCalendario))
+  let calendario = 1
+  while (noLect.has(calendario)) { cursor.setDate(cursor.getDate() + 7); calendario++ }
+
   for (let i = 1; i <= 8; i++) {
+    while (noLect.has(calendario)) { cursor.setDate(cursor.getDate() + 7); calendario++ }
     const inicioSemana = new Date(cursor)
     const finSemana = new Date(cursor)
     finSemana.setDate(finSemana.getDate() + 4) // lunes → viernes
@@ -156,6 +277,7 @@ export function getSemanasModulo(modulo) {
     })
 
     cursor.setDate(cursor.getDate() + 7)
+    calendario++
   }
 
   return semanas
